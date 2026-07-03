@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1">
+<title>Reels Notepad</title>
+<style>
+  :root{
+    --bg:#0f1115;
+    --panel:#171a21;
+    --panel-2:#1e2229;
+    --border:#2a2f3a;
+    --accent:#1877f2;
+    --accent-hover:#3b8ef2;
+    --green:#1fae5c;
+    --green-hover:#25c96a;
+    --text:#e8eaed;
+    --text-dim:#9aa0a8;
+    --danger:#e0245e;
+    --visited:#888;
+  }
+  *{box-sizing:border-box;}
+  html,body{
+    margin:0;
+    padding:0;
+    background:var(--bg);
+    color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  }
+  .wrap{
+    max-width:720px;
+    margin:0 auto;
+    padding:16px;
+    min-height:100dvh;
+    display:flex;
+    flex-direction:column;
+    gap:14px;
+  }
+  header{
+    display:flex;
+    flex-direction:column;
+    gap:4px;
+    padding:4px 2px;
+  }
+  header h1{
+    font-size:1.25rem;
+    margin:0;
+  }
+  header p{
+    margin:0;
+    color:var(--text-dim);
+    font-size:0.85rem;
+  }
+  .card{
+    background:var(--panel);
+    border:1px solid var(--border);
+    border-radius:14px;
+    padding:14px;
+  }
+  textarea{
+    width:100%;
+    min-height:150px;
+    resize:vertical;
+    background:var(--panel-2);
+    color:var(--text);
+    border:1px solid var(--border);
+    border-radius:10px;
+    padding:12px;
+    font-size:1rem;
+    line-height:1.4;
+    font-family:inherit;
+  }
+  textarea:focus{
+    outline:none;
+    border-color:var(--accent);
+  }
+  .btn-row{
+    display:flex;
+    gap:10px;
+    margin-top:12px;
+    flex-wrap:wrap;
+  }
+  button{
+    flex:1;
+    min-width:120px;
+    padding:12px 16px;
+    border-radius:10px;
+    border:none;
+    font-size:0.95rem;
+    font-weight:600;
+    cursor:pointer;
+    transition:background .15s ease, transform .05s ease;
+  }
+  button:active{
+    transform:scale(0.98);
+  }
+  #saveBtn{
+    background:var(--accent);
+    color:#fff;
+  }
+  #saveBtn:hover{ background:var(--accent-hover); }
+  #clearBtn{
+    background:transparent;
+    color:var(--danger);
+    border:1px solid var(--border);
+    flex:0 0 auto;
+    min-width:90px;
+  }
+  #clearBtn:hover{
+    border-color:var(--danger);
+  }
+  .status{
+    font-size:0.8rem;
+    color:var(--text-dim);
+    min-height:1.1em;
+    margin-top:8px;
+  }
+  .hint{
+    font-size:0.78rem;
+    color:var(--text-dim);
+    margin-top:8px;
+    line-height:1.4;
+  }
+  .list-card .top-row{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:10px;
+    margin-bottom:10px;
+    flex-wrap:wrap;
+  }
+  .list-card .top-row h2{
+    margin:0;
+    font-size:1rem;
+    color:var(--text-dim);
+    font-weight:600;
+  }
+  #copyBtn{
+    flex:0 0 auto;
+    min-width:0;
+    padding:9px 16px;
+    font-size:0.85rem;
+    background:var(--green);
+    color:#fff;
+    border:none;
+  }
+  #copyBtn:hover{
+    background:var(--green-hover);
+  }
+  ol{
+    margin:0;
+    padding-left:22px;
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+  }
+  ol li{
+    background:var(--panel-2);
+    border:1px solid var(--border);
+    border-radius:8px;
+    padding:10px 12px;
+    word-break:break-all;
+    display:flex;
+    flex-wrap:wrap;
+    align-items:center;
+    gap:8px;
+  }
+  ol li a{
+    color:var(--accent-hover);
+    text-decoration:none;
+    font-size:0.9rem;
+    flex:1 1 auto;
+    min-width:0;
+  }
+  ol li a:hover{
+    text-decoration:underline;
+  }
+  ol li a.clicked{
+    color:var(--visited);
+    text-decoration:line-through;
+  }
+  .click-count{
+    flex:0 0 auto;
+    font-size:0.78rem;
+    color:var(--text-dim);
+    background:var(--bg);
+    border:1px solid var(--border);
+    border-radius:6px;
+    padding:2px 7px;
+    white-space:nowrap;
+  }
+  .empty-state{
+    color:var(--text-dim);
+    font-size:0.9rem;
+    text-align:center;
+    padding:20px 0;
+  }
+  footer{
+    text-align:center;
+    color:var(--text-dim);
+    font-size:0.75rem;
+    padding:8px 0 20px;
+  }
+
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <h1>🎬 Reels Notepad</h1>
+    <p>Type or paste comma-separated Facebook Reels links, then format them into a tracked, numbered list.</p>
+  </header>
+
+  <div class="card">
+    <textarea id="inputArea" placeholder="Tap here — your keyboard's paste suggestion bar will let you drop in copied links, e.g.&#10;https://www.facebook.com/reel/123456, https://www.facebook.com/reel/789012" autofocus></textarea>
+    <div class="btn-row">
+      <button id="saveBtn">Format &amp; Save</button>
+      <button id="clearBtn">Clear All</button>
+    </div>
+    <div class="status" id="statusMsg"></div>
+    <div class="hint">Tip: tap inside the box, then use your keyboard's own "Paste" suggestion — no browser clipboard permission needed. You can paste a plain comma-separated list, or paste a previously copied "Copy All Links" list back in and its click counts will be restored.</div>
+  </div>
+
+  <div class="card list-card">
+    <div class="top-row">
+      <h2>Saved Links</h2>
+      <button id="copyBtn">Copy All Links</button>
+    </div>
+    <div id="listContainer">
+      <div class="empty-state">No links saved yet.</div>
+    </div>
+  </div>
+
+  <footer>Links keep their original www.facebook.com format. Tapping one opens Android's chooser between your two Facebook Lite apps.</footer>
+</div>
+
+<script>
+(function(){
+  const STORAGE_KEY = 'reelsNotepad.savedUrls';
+  const inputArea = document.getElementById('inputArea');
+  const saveBtn = document.getElementById('saveBtn');
+  const clearBtn = document.getElementById('clearBtn');
+  const copyBtn = document.getElementById('copyBtn');
+  const listContainer = document.getElementById('listContainer');
+  const statusMsg = document.getElementById('statusMsg');
+
+  // In-memory copy of the currently rendered items: [{ url, clicks, visited }]
+  let currentItems = [];
+
+  // Normalize a raw string into a proper https:// web URL
+  function toCleanWebUrl(url){
+    let clean = url.trim();
+    if(!/^https?:\/\//i.test(clean)){
+      clean = 'https://' + clean.replace(/^\/\//,'');
+    }
+    return clean;
+  }
+
+  // Known Facebook tracking/telemetry query params that carry no meaning
+  // for the link's destination and can break the native intent handler if
+  // left in place.
+  const FB_TRACKING_PARAMS = new Set([
+    'mibextid','fbclid','sfnsn','extid','ref','ref_component','ref_page',
+    'source','hrc','refid','notif_id','notif_t','_rdc','_rdr','eav',
+    'paipv','anchor_component','surface','if_id','hc_ref','rdid'
+  ]);
+
+  // Strips tracking junk (?mibextid=..., &sfnsn=mo, fbclid, __tn__/__cft__
+  // telemetry keys, hash fragments, etc.) from ANY Facebook link variant —
+  // facebook.com, www.facebook.com, m.facebook.com, web.facebook.com,
+  // fb.watch, /share/r/..., /reel/..., /watch/... — while carefully keeping
+  // any query param that's actually part of the link's identity (e.g. the
+  // "v" param on web.facebook.com/watch/?v=12345, which points at the
+  // actual video and is NOT tracking noise). Tracking params left in place
+  // are a common cause of the native intent silently failing to open the
+  // correct Reel/Post.
+  //
+  // The original host (www.facebook.com, m.facebook.com, fb.watch, etc.) is
+  // deliberately left untouched here — this is purely a cleanup step for
+  // what gets displayed and stored, not a redirect target rewrite.
+  function cleanFacebookUrl(rawUrl){
+    const webUrl = toCleanWebUrl(rawUrl);
+    try{
+      const u = new URL(webUrl);
+      let path = u.pathname;
+      // Normalize a single trailing slash away (but keep a bare "/")
+      if(path.length > 1 && path.endsWith('/')){
+        path = path.slice(0, -1);
+      }
+      const params = new URLSearchParams(u.search);
+      Array.from(params.keys()).forEach(key => {
+        // Strip explicitly known tracking keys, plus any Facebook internal
+        // telemetry key (they all start with a double underscore, e.g.
+        // __tn__, __cft__[0], __xts__).
+        if(FB_TRACKING_PARAMS.has(key) || key.startsWith('__')){
+          params.delete(key);
+        }
+      });
+      const cleanedQuery = params.toString();
+      const search = cleanedQuery ? '?' + cleanedQuery : '';
+      // Hash fragments on Facebook links are always tracking/session noise
+      // and are intentionally dropped.
+      return u.protocol + '//' + u.host + path + search;
+    }catch(e){
+      // Manual fallback for malformed pastes that URL() can't parse
+      return webUrl.split('#')[0];
+    }
+  }
+
+  // Build an Android intent:// URI tailored to this user's exact dual-Lite
+  // setup: Lite App 1 is registered as the default handler for
+  // p.facebook.com, and Lite App 2 is registered as the default handler
+  // for web.facebook.com. Routing through the bare "facebook.com" host
+  // (no package name) with an explicit VIEW action, PLUS an
+  // S.android.intent.extra.ALTERNATE_URLS extra listing both the
+  // p.facebook.com and web.facebook.com equivalents of the exact same
+  // path, is what surfaces Android's native "Open with" chooser dialog
+  // listing both installed Lite apps — instead of one silently
+  // auto-opening — because the intent now explicitly names both
+  // registered/verified alternate destinations for the OS to resolve.
+  // Whichever Lite app the user picks receives the same path, so it opens
+  // the exact same Reel, Post, or Video.
+  // Format:
+  //   intent://facebook.com/[PATH]#Intent;scheme=https;action=android.intent.action.VIEW;
+  //     S.android.intent.extra.ALTERNATE_URLS=[https://p.facebook.com/[PATH],https://web.facebook.com/[PATH]];end
+  function buildDualLiteChooserIntent(displayUrl){
+    let pathAndQuery;
+    try{
+      const u = new URL(displayUrl);
+      pathAndQuery = u.pathname + u.search;
+    }catch(e){
+      pathAndQuery = displayUrl.replace(/^https?:\/\/[^/]+/i, '');
+    }
+
+    const pFacebookUrl = 'https://p.facebook.com' + pathAndQuery;
+    const webFacebookUrl = 'https://web.facebook.com' + pathAndQuery;
+    // The ALTERNATE_URLS extra value is comma-separated and must be
+    // percent-encoded so the comma, colon, and slashes inside it don't get
+    // misread as intent:// URI syntax themselves.
+    const alternateUrls = encodeURIComponent(pFacebookUrl + ',' + webFacebookUrl);
+
+    return 'intent://facebook.com' + pathAndQuery +
+      '#Intent;scheme=https;action=android.intent.action.VIEW;' +
+      'S.android.intent.extra.ALTERNATE_URLS=' + alternateUrls + ';end';
+  }
+
+  // Matches a URL (with or without protocol) optionally followed by an
+  // embedded click-count annotation in either of the formats produced by
+  // the "Copy All Links" button, e.g.:
+  //   "1. https://facebook.com/reel/123 - ক্লিক: 5 বার"
+  //   "1. https://facebook.com/reel/123 (ক্লিক: 5 বার)"
+  //   "1. https://facebook.com/reel/123 (Clicks: 5)"
+  // It also matches bare URLs separated only by commas or newlines with no
+  // click info at all, so raw pasted lists keep working exactly as before.
+  // The path/query segment is captured broadly (letters, digits, and the
+  // usual URL punctuation including "?", "&", "=", "%") so it works across
+  // every Facebook link shape: /share/r/..., /reel/..., /watch/..., fb.watch
+  // short links, m.facebook.com, web.facebook.com, and tracking-param-heavy
+  // share links alike — the junk is stripped out afterwards, not up front.
+  const URL_WITH_CLICKS_REGEX =
+    /((?:https?:\/\/)?(?:www\.|m\.|web\.)?[a-zA-Z0-9\-.]+\.[a-zA-Z]{2,}(?:\/[a-zA-Z0-9\-._~%/]*)?(?:\?[a-zA-Z0-9\-._~%&=]*)?)\s*(?:[-(]\s*(?:ক্লিক|Clicks?)\s*[:：]?\s*(\d+)\s*(?:বার)?\)?)?/gi;
+
+  // Scans the raw textarea content for every URL it can find, along with an
+  // optional click count sitting right next to it. Works regardless of
+  // whether entries are separated by commas, newlines, or numbered lines,
+  // and regardless of which Facebook link format or tracking params are
+  // attached — every match is normalized through cleanFacebookUrl so
+  // the same Reel pasted twice (once clean, once with ?mibextid=...)
+  // dedupes correctly and always builds a working intent link.
+  function processLinks(raw){
+    const found = new Map(); // cleanUrl -> parsedClicks (number) | null
+    let match;
+    URL_WITH_CLICKS_REGEX.lastIndex = 0;
+    while((match = URL_WITH_CLICKS_REGEX.exec(raw)) !== null){
+      let rawMatch = match[1].trim().replace(/[),.]+$/, '');
+      if(!rawMatch) continue;
+      const url = cleanFacebookUrl(rawMatch);
+      if(!url) continue;
+      const clicksStr = match[2];
+      const parsedClicks = clicksStr !== undefined ? parseInt(clicksStr, 10) : null;
+      const finalClicks = (parsedClicks !== null && !isNaN(parsedClicks)) ? parsedClicks : null;
+      const existing = found.has(url) ? found.get(url) : undefined;
+      // If this URL was already seen, keep whichever occurrence actually
+      // carried a click count rather than letting a later bare duplicate
+      // wipe out a previously parsed count.
+      found.set(url, finalClicks !== null ? finalClicks : (existing !== undefined ? existing : null));
+    }
+    return Array.from(found.entries()).map(([url, parsedClicks]) => ({ url, parsedClicks }));
+  }
+
+  // Merge freshly parsed entries with any existing click/visited data.
+  // If the pasted text itself carried a click count (from a previously
+  // copied list), that count wins and is restored as-is. Otherwise, fall
+  // back to whatever count this URL already had in memory, or 0 if new.
+  function buildItemsFromParsed(parsedEntries, previousItems){
+    const prevByUrl = new Map((previousItems || []).map(item => [item.url, item]));
+    return parsedEntries.map(({ url, parsedClicks }) => {
+      const prev = prevByUrl.get(url);
+      const clicks = parsedClicks !== null ? parsedClicks : (prev ? prev.clicks : 0);
+      return {
+        url,
+        clicks,
+        visited: clicks > 0
+      };
+    });
+  }
+
+  function renderList(items){
+    currentItems = items || [];
+    if(!items || items.length === 0){
+      listContainer.innerHTML = '<div class="empty-state">No links saved yet.</div>';
+      return;
+    }
+    const ol = document.createElement('ol');
+    items.forEach((item, index) => {
+      const li = document.createElement('li');
+
+      const a = document.createElement('a');
+      // href holds the exact dual-app intent (with the ALTERNATE_URLS extra
+      // pointing at both p.facebook.com and web.facebook.com), so long-press
+      // / open-in-new-tab / middle-click still does something reasonable —
+      // but the actual navigation on a normal tap is intercepted and driven
+      // explicitly below.
+      a.href = buildDualLiteChooserIntent(item.url);
+      a.textContent = item.url;
+      a.rel = 'noopener noreferrer';
+      a.dataset.index = String(index);
+      if(item.visited) a.classList.add('clicked');
+
+      const counter = document.createElement('span');
+      counter.className = 'click-count';
+      counter.textContent = `ক্লিক: ${item.clicks} বার`;
+
+      a.addEventListener('click', (e) => {
+        // Intercept the default click/navigation behavior so we can build
+        // and dispatch the dual-app intent explicitly. The
+        // ALTERNATE_URLS extra naming both p.facebook.com and
+        // web.facebook.com is what surfaces Android's native "Open with"
+        // chooser listing both installed Lite apps.
+        e.preventDefault();
+
+        item.clicks += 1;
+        item.visited = true;
+        a.classList.add('clicked');
+        counter.textContent = `ক্লিক: ${item.clicks} বার`;
+        saveItems(currentItems);
+
+        const intentUri = buildDualLiteChooserIntent(item.url);
+        window.location.href = intentUri;
+      });
+
+      li.appendChild(a);
+      li.appendChild(counter);
+      ol.appendChild(li);
+    });
+    listContainer.innerHTML = '';
+    listContainer.appendChild(ol);
+  }
+
+  function loadSaved(){
+    try{
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if(!raw) return [];
+      const parsed = JSON.parse(raw);
+      if(!Array.isArray(parsed)) return [];
+      // Migrate legacy plain-string-array format if present
+      return parsed.map(entry => {
+        if(typeof entry === 'string'){
+          return { url: entry, clicks: 0, visited: false };
+        }
+        return {
+          url: entry.url,
+          clicks: typeof entry.clicks === 'number' ? entry.clicks : 0,
+          visited: !!entry.visited
+        };
+      });
+    }catch(e){
+      console.error('Failed to load saved urls', e);
+      return [];
+    }
+  }
+
+  function saveItems(items){
+    try{
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+      return true;
+    }catch(e){
+      console.error('Failed to save urls', e);
+      return false;
+    }
+  }
+
+  function showStatus(msg, isError){
+    statusMsg.textContent = msg;
+    statusMsg.style.color = isError ? '#e0245e' : '#9aa0a8';
+    if(msg){
+      setTimeout(() => {
+        if(statusMsg.textContent === msg) statusMsg.textContent = '';
+      }, 3000);
+    }
+  }
+
+  saveBtn.addEventListener('click', () => {
+    const raw = inputArea.value;
+    const parsedEntries = processLinks(raw);
+    if(parsedEntries.length === 0){
+      showStatus('Please enter at least one URL first.', true);
+      return;
+    }
+    const items = buildItemsFromParsed(parsedEntries, currentItems);
+    const ok = saveItems(items);
+    renderList(items);
+    const restoredCount = parsedEntries.filter(e => e.parsedClicks !== null).length;
+    if(ok){
+      const restoredNote = restoredCount > 0
+        ? ` (restored click counts for ${restoredCount})`
+        : '';
+      showStatus(`Saved ${items.length} link${items.length !== 1 ? 's' : ''}${restoredNote}.`, false);
+    }else{
+      showStatus('Could not save to local storage.', true);
+    }
+  });
+
+  clearBtn.addEventListener('click', () => {
+    if(!confirm('Clear the textarea and all saved links?')) return;
+    inputArea.value = '';
+    localStorage.removeItem(STORAGE_KEY);
+    renderList([]);
+    showStatus('Cleared.', false);
+    inputArea.focus();
+  });
+
+  // Bulk copy: builds a structured plain-text list (URL + click count) and
+  // writes it to the clipboard. This is a WRITE operation, which browsers
+  // and Android WebViews treat far more permissively than clipboard reads,
+  // but we still layer in a manual fallback for older/stricter WebViews.
+  copyBtn.addEventListener('click', async () => {
+    if(!currentItems.length){
+      showStatus('Nothing to copy yet.', true);
+      return;
+    }
+    const text = currentItems
+      .map((item, i) => `${i + 1}. ${item.url} - ক্লিক: ${item.clicks} বার`)
+      .join('\n');
+
+    let copied = false;
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      try{
+        await navigator.clipboard.writeText(text);
+        copied = true;
+      }catch(e){
+        console.warn('navigator.clipboard.writeText failed, trying fallback', e);
+      }
+    }
+    if(!copied){
+      try{
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        copied = document.execCommand('copy');
+        document.body.removeChild(ta);
+      }catch(e2){
+        console.error('Fallback copy failed', e2);
+      }
+    }
+    if(copied){
+      showStatus('Copied all links to clipboard.', false);
+    }else{
+      showStatus('Could not copy automatically — long-press the list to copy manually.', true);
+    }
+  });
+
+  // Restore saved data and auto-focus the textarea so the mobile keyboard
+  // (with its native paste suggestion bar) opens immediately — no
+  // navigator.clipboard or document.execCommand('paste') calls involved.
+  window.addEventListener('load', () => {
+    const saved = loadSaved();
+    if(saved.length){
+      inputArea.value = saved.map(item => item.url).join(', ');
+      renderList(saved);
+    }
+    inputArea.focus();
+  });
+})();
+</script>
+</body>
+</html>
